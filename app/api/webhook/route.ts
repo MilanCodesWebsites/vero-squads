@@ -73,13 +73,19 @@ export async function POST(request: NextRequest) {
 
       const scraperData = await scraperRes.json()
 
+      if (!scraperData.ok || !scraperData.data) {
+        throw new Error(scraperData.message || 'Scraper returned no data')
+      }
+
+      const productData = scraperData.data
+
       // Update verification with scraped result
       await supabaseAdmin
         .from('verifications')
         .update({
-          product_name: scraperData.product_name || null,
-          manufacturer: scraperData.manufacturer || null,
-          result: scraperData,
+          product_name: productData.product_name || null,
+          manufacturer: productData.manufacturer || null,
+          result: productData,
           status: 'complete',
         })
         .eq('id', verification.id)
